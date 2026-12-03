@@ -1,5 +1,9 @@
 /// <reference types="vite/client" />
-import type { ClinAiService, Doctor } from "../dominio/tipos";
+import type {
+  ClinAiService,
+  Doctor,
+  Availability
+} from "../dominio/tipos";
 
 // Capacidades conferidas em mateusxsv/clinai. Ative novos fluxos somente
 // depois de implementar autenticação, autorização e o contrato no servidor.
@@ -227,9 +231,26 @@ export const httpService: ClinAiService = {
   );
   },
 
-  getAvailability: indisponivel,
+  getAvailability: async () => {
+    const disponibilidades = await request<Availability[]>("/availability");
 
-  saveAvailability: indisponivel,
+    if (!Array.isArray(disponibilidades)) {
+        throw new ApiError(
+            "Não foi possível carregar as disponibilidades.",
+            502
+        );
+    }
+
+    return disponibilidades;
+  },
+
+  saveAvailability: async (value) => {
+    await request<Availability>(
+        "/availability",
+        "POST",
+        value
+    );
+  },
 
   logout: async () => {
     await request("/auth/logout", "POST");
